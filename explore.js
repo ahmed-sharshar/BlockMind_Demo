@@ -170,7 +170,7 @@
                     : [["", C.closed, "Closed"], ["", C.open, "Open-weight"], ["dash", null, chain ? "Shortcut" : "Without photographs"]]));
       const wrap = h("div", { class: "ex-profile" });
       const wideP = mode && stage.clientWidth > 1010;
-      const W = Math.max(300, Math.min(wideP ? 500 : 620, stage.clientWidth - (wideP ? 500 : 30))), H = Math.round(W * (W < 420 ? 0.9 : 0.8)), R = W * (W < 420 ? 0.25 : 0.31);
+      const W = Math.max(300, Math.min(wideP ? 660 : 620, stage.clientWidth - (wideP ? 610 : 30))), H = Math.round(W * (W < 420 ? 0.9 : 0.8)), R = W * (W < 420 ? 0.25 : 0.31);
       const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
                              "aria-label": `Radar chart of ${shown.length} configurations over ${axes.length} measures` });
       const order = shown.slice().sort((a, b) => (a === E.hot) - (b === E.hot) || isFollowed(a) - isFollowed(b));
@@ -552,7 +552,7 @@
       });
       const Cm = BM.confusion[st.grp];
       const cols = order.concat(["other"]);
-      const W = cw(body, 560), m = { l: 124, r: 8, t: 92, b: 8 }, cell = Math.min(34, Math.floor((W - m.l - m.r) / cols.length)), H = m.t + cell * order.length + m.b;
+      const W = cw(body, 560), m = { l: 124, r: 8, t: 92, b: 8 }, cell = Math.min(46, Math.floor((W - m.l - m.r) / cols.length)), H = m.t + cell * order.length + m.b;
       const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Confusion matrix of reference material against answered material" });
       cols.forEach((c, j) => svg.append(s("text", { class: "lab", x: m.l + j * cell + cell / 2 + 4, y: m.t - 8, transform: `rotate(-50 ${m.l + j * cell + cell / 2 + 4} ${m.t - 8})`, style: "font-weight:500" }, c === "other" ? "other or none" : short(c))));
       order.forEach((r, i) => {

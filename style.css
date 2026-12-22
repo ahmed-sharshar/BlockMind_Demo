@@ -20,7 +20,9 @@
   --sun: #eda100;
   --rain: #1baf7a;
   --porous: #13866a;
-  --col: 1200px;
+  --col: max(1840px, min(92vw, 2160px));
+  --gut: clamp(16px, 2.8vw, 48px);
+  --edge: max(var(--gut), calc((100vw - var(--col)) / 2 + var(--gut)));
   --wide: 112%;
   --cond: 82%;
 }
@@ -42,13 +44,13 @@ button, select { font: inherit; color: inherit; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--paper); padding: 8px 12px; }
 
-.wrap { max-width: var(--col); margin: 0 auto; padding: 0 28px; }
+.wrap { max-width: var(--col); margin: 0 auto; padding: 0 var(--gut); }
 .wrap.narrow > * { max-width: 760px; }
 
 /* ── sticky bar ─────────────────────────────────────────────────────────── */
 .bar {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 28px;
-  height: 52px; padding: 0 28px; background: var(--paper); border-bottom: 1px solid var(--ink);
+  height: 52px; padding: 0 var(--edge); background: var(--paper); border-bottom: 1px solid var(--ink);
 }
 .bar-mark { font-stretch: 125%; font-weight: 800; letter-spacing: 0.02em; text-decoration: none; font-size: 15px; }
 .bar-nav { display: flex; gap: 22px; flex: 1; font-size: 14px; font-stretch: var(--cond); font-weight: 500; }
@@ -61,7 +63,7 @@ button, select { font: inherit; color: inherit; }
 }
 .follow-out {
   position: sticky; top: 52px; z-index: 29; background: var(--ink); color: #fff; font-size: 14px;
-  font-stretch: var(--cond); padding: 7px 28px; display: flex; gap: 26px; flex-wrap: wrap; align-items: baseline;
+  font-stretch: var(--cond); padding: 7px var(--edge); display: flex; gap: 26px; flex-wrap: wrap; align-items: baseline;
 }
 .follow-out[hidden] { display: none; }
 .follow-out b { font-weight: 700; font-stretch: 100%; }
@@ -73,7 +75,7 @@ button, select { font: inherit; color: inherit; }
 /* ── header ─────────────────────────────────────────────────────────────── */
 .top { padding: 56px 0 0; }
 .wordmark {
-  font-stretch: 125%; font-weight: 850; font-size: clamp(38px, 10.9vw, 148px); line-height: 0.86;
+  font-stretch: 125%; font-weight: 850; font-size: clamp(38px, 12vw, calc((var(--col) - 2 * var(--gut)) / 7.72)); line-height: 0.86;
   letter-spacing: -0.035em; margin-left: -0.05em;
 }
 .top h1 {
@@ -151,7 +153,7 @@ button, select { font: inherit; color: inherit; }
   margin-left: auto; align-items: center; }
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 .legend i.ring { background: transparent !important; border: 2px solid var(--ink-2); }
-.legend i.bar { border-radius: 1px; width: 16px; height: 9px; }
+.legend i.bar { position: static; padding: 0; border-radius: 1px; width: 30px; height: 9px; }   /* not the page header .bar */
 .legend i.dash { border-radius: 0; height: 0; width: 18px; border-top: 2px dashed var(--ink-2); vertical-align: 3px; }
 
 svg.chart { display: block; max-width: none; overflow: visible; font-family: inherit; }
@@ -471,3 +473,25 @@ table.board td.nm img.ico { margin-right: 7px; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* wide screens: title and summary on the left, the numbers and the models on the right */
+@media (min-width: 1081px) {
+  .top-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 88px); align-items: start; }
+  .top-side .facts { grid-template-columns: repeat(3, 1fr); gap: 20px 24px; margin-top: 26px; }
+  .top-side .facts div { border-right: 0; border-left: 1px solid var(--line); margin: 0; padding: 2px 0 2px 16px; }
+  .top-side .roster { max-width: none; }
+}
+@media (min-width: 1300px) {
+  .top h1 { font-size: clamp(31px, 2.3vw, 42px); max-width: none; text-wrap: balance; }
+  .sec-head p, .answers p, .answers span, .take, .lesson { text-wrap: pretty; }
+  .facts dd { font-size: 32px; }
+  .sec-head { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .sec-head p { max-width: 56em; }
+  .sheet-foot .take, .lesson { max-width: 84em; }
+  .walk-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .points { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); }
+  .swatch img { height: 210px; }
+  .minis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1240px) { .pair.wide-left { grid-template-columns: minmax(0, 1fr); } }   /* axis labels need the width */
+.thumbs button { width: 100%; min-width: 0; }

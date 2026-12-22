@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOCKMIND: seeing building materials is not knowing their physics</title>
+<meta name="description" content="A benchmark of whether vision-language models recognise building materials, know their physics and reason about sun, rain and heat across a door.">
+<link rel="preload" href="fonts/Archivo-subset.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#walk">Skip to the interactive walk</a>
+
+<div class="bar" id="bar">
+  <a class="bar-mark" href="#top">BLOCKMIND</a>
+  <nav class="bar-nav" aria-label="Sections">
+    <a href="#walk">The door question</a>
+    <a href="#chain">The chain</a>
+    <a href="#explore">All models</a>
+    <a href="#results">Findings</a>
+    <a href="#settings">Settings study</a>
+    <a href="#catalogue">Catalogue</a>
+  </nav>
+  <label class="follow">
+    <span>Follow a model</span>
+    <select id="follow" aria-describedby="follow-out"></select>
+  </label>
+</div>
+<div class="follow-out" id="follow-out" hidden></div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <p class="wordmark" aria-hidden="true">BLOCKMIND</p>
+    <h1>For vision-language models, seeing building materials is not knowing their physics</h1>
+    <p class="authors">Anonymous authors. Paper under review.</p>
+    <p class="summary">BLOCKMIND follows one chain on the same real surfaces: recognise a building material in a
+      photograph, know its physics, then reason about sun, rain and heat on both sides of a door. Every link is scored
+      on its own, so a wrong answer can be traced to the link that broke.</p>
+    <div class="actions">
+      <span class="btn off" title="Linked when the review ends">Paper</span>
+      <span class="btn off" title="Linked when the review ends">Code and data</span>
+      <a class="btn" href="#cite">Cite</a>
+      <span class="note">Paper, code and data are linked here when the review ends.</span>
+    </div>
+    <dl class="facts" id="facts"></dl>
+    <div class="roster" id="roster" aria-label="Models evaluated"></div>
+    <nav class="answers" aria-label="What the page shows">
+      <h2>Six questions, and where the page answers them</h2>
+      <ol>
+        <li><a href="#know"><b>Does a model that names the material know its physics?</b>
+          <span>Not always: six open-weight configurations reach at most 68% on thermal mass for materials they named correctly.</span></a></li>
+        <li><a href="#use"><b>Is that knowledge used when the photograph is the only cue?</b>
+          <span>Nine of sixteen open-weight configurations predict porosity better from the material's name alone.</span></a></li>
+        <li><a href="#materials"><b>Which materials are mistaken for which?</b>
+          <span>No model names laminate once; brick is read as ceramic as often as brick.</span></a></li>
+        <li><a href="#door"><b>Can a model beat a rule that never looks?</b>
+          <span>Closed models do, by 12 to 15 points. Four open-weight models fall 18 to 42 points below it.</span></a></li>
+        <li><a href="#people"><b>How do people score on the same questions?</b>
+          <span>Closed models sit beside two further annotators on ray-confirmed exposure; people lead on all cases.</span></a></li>
+        <li><a href="#settings"><b>What moves a score?</b>
+          <span>Twenty-three settings changed one at a time: what the model is given, how it is asked, reasoning and memory.</span></a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="swatches" id="swatches" aria-label="Eight catalogue materials, each with its published heat-capacity range"></div>
+  <div class="wrap"><p class="swatch-note">Eight of the 107 catalogue materials, ordered by how much heat a solid block stores.
+    Each bar is the published range on one scale from 0 to 4.4; the ticks are the cut-offs between low, medium and high thermal mass.</p></div>
+</header>
+
+<main>
+
+<section class="sec" id="walk">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Stand at the door. What do sun and rain reach?</h2>
+      <p>Each walk is twelve photographs around one door, six indoors and six outdoors, with eight marked surfaces.
+        A model is asked which of them direct sun and rain reach when the door is fully open, and again when it is
+        closed and sealed. Change the conditions, then compare the reference answers with what each model said.</p>
+    </div>
+    <div class="walk" id="walk-app"></div>
+  </div>
+</section>
+
+<section class="sec band" id="chain">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>One chain, scored link by link</h2>
+      <p>The three links share their surfaces: the points a model names in Stage 1 are the surfaces it reasons about
+        in Stage 2, so its physics answers can be set against what it does with them.</p>
+    </div>
+    <ol class="links" id="links"></ol>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Twelve of the 1,920 marked points</h3>
+        <p>Choose a point to see the reference labels and how the 23 model configurations answered.</p>
+      </div>
+      <div class="points" id="points"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="explore">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Every model along the chain</h2>
+      <p>Seventeen models from eleven developers, seven closed and ten open-weight. Choose models in the list, then
+        switch between three views: a profile over the links of the chain, a score set against what it costs in
+        output tokens, and the full tables.</p>
+    </div>
+    <div class="sheet explore" id="explore-app"></div>
+  </div>
+</section>
+
+<div id="results">
+
+<section class="sec band" id="know">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Does a model that names the material know its physics?</h2>
+      <p>Recognition is close: the best open-weight model is within 6.3 points of the best closed model on material.
+        On thermal mass the two cannot be told apart when textiles are left out, but with textiles the best
+        open-weight model scores 67.7% against 92.1%. Knowledge is less even. On materials they named correctly, six
+        open-weight configurations reach at most 68% on thermal mass, where closed models score 89 to 99%.</p>
+    </div>
+    <figure class="sheet" id="fig-know"></figure>
+  </div>
+</section>
+
+<section class="sec" id="use">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Is the knowledge used when the photograph is the only cue?</h2>
+      <p>On points whose material a model named correctly, the physics question was asked again with the material
+        given in text and no photograph. Nine of the sixteen open-weight configurations then predict porosity
+        significantly better, by up to 42 points; two do so for thermal mass. No closed model shows the gap. The text
+        version also removes the photograph, so it shows knowledge that went unused, not which change matters.</p>
+    </div>
+    <figure class="sheet" id="fig-use"></figure>
+  </div>
+</section>
+
+<section class="sec band" id="materials">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Which materials are mistaken for which?</h2>
+      <p>Material is scored as balanced accuracy over thirteen classes, so a rare class counts as much as a common
+        one. The misses are not spread evenly: a few classes are named by almost every model and a few by almost
+        none.</p>
+    </div>
+    <div class="pair wide-left">
+      <figure class="sheet" id="fig-confusion"></figure>
+      <figure class="sheet" id="fig-recall"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="door">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Can a model beat a rule that never looks?</h2>
+      <p>The rule &ldquo;outdoors is hit, indoors is not&rdquo; needs no photograph and scores 78.7%. Four open-weight
+        models fall 18 to 42 points below it. Closed models beat it by 12 to 15 points. The cases that turn on the
+        door alone are the least certain: where only the door state changes the answer, the ray test confirms none of
+        the 69 changes, and no model gets both states right for more than two pairs in five.</p>
+    </div>
+    <figure class="sheet" id="fig-door"></figure>
+  </div>
+</section>
+
+<section class="sec band" id="people">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How do people score on the same questions?</h2>
+      <p>Two further annotators labelled a third of the walks without seeing the reference labels. Scored like
+        models, they show how much of a gap is the task and how much is the model.</p>
+    </div>
+    <figure class="sheet" id="fig-people"></figure>
+  </div>
+</section>
+
+<section class="sec" id="apply">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Does a model apply its own physics?</h2>
+      <p>When the published heat-capacity ranges of two surfaces overlap, the reference answer to &ldquo;which
+        heats faster?&rdquo; is &ldquo;about the same&rdquo;. Models say so for most pairs of one material and for few
+        pairs of two materials. On pairs whose ranges do not overlap, the closed models are right for 90 to 95%.
+        Closed models also order the two surfaces by their own Stage&nbsp;1 bands; four open-weight models do so for
+        about half the pairs or fewer.</p>
+    </div>
+    <div class="pair">
+      <figure class="sheet" id="fig-tie"></figure>
+      <figure class="sheet" id="fig-own"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="memory">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What does a model remember once a surface is out of view?</h2>
+      <p>After the walk, a model names the material type of a surface it can no longer see. The loss lies in the
+        notes it writes. Against the photographs seen so far, its own notes cost open-weight models up to 14 points,
+        Claude Fable 7 and Claude Sonnet 31. Accurate notes bring every model but one to 92% or more.</p>
+    </div>
+    <div class="pair wide-left">
+      <figure class="sheet" id="fig-memory"></figure>
+      <figure class="sheet" id="fig-reason"></figure>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<section class="sec" id="settings">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What moves a score?</h2>
+      <p>Twenty-three settings, each changed alone and scored on the same items as the main run. They fall into four
+        groups: what the model is given, how it is asked, whether it reasons, and what it may remember. A setting
+        that moves every model shows what the task needs; one that moves a few shows which models are fragile.</p>
+    </div>
+    <div class="sheet explore" id="settings-app"></div>
+    <p class="lesson"><span class="chip">Photographs removed</span> costs every model 24 to 67 points on surface type,
+      so the walk questions cannot be answered from text. <span class="chip">Material named, photograph removed</span>
+      lifts porosity for the open-weight models by a median of 15 points, and
+      <span class="chip">Accurate notes replace its own</span> lifts memory for every model, by 11 to 49 points: the
+      loss is in what a model reads off the photograph and writes down, not in what it can use. Among the ways of
+      asking, <span class="chip">Blue, larger marker</span> leaves the median within one point on every score, while
+      <span class="chip">Multiple-choice answer</span> costs single models up to 73 points.</p>
+    <div class="sheet onoff">
+      <div class="sheet-head">
+        <h3>Reasoning off and on, model by model</h3>
+        <p>Six Stage 1 measures for the seven open-weight models that run both ways. Dashed is reasoning off, solid is
+          reasoning on. For Kimi-VL-A3B the two are its Instruct and Thinking checkpoints.</p>
+      </div>
+      <div class="minis" id="onoff"></div>
+      <div class="sheet-foot"><span class="take">Reasoning changes little in what a model sees and more in what it
+        knows: material rises by 10 points at most, thermal mass by up to 32 and porosity by up to 56.</span>
+        <span class="unit">Balanced accuracy, %; estimate in range is a share</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="catalogue">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The physics comes from a catalogue of 107 materials</h2>
+      <p>Each material has a published range of volumetric heat capacity. A surface is scored on thermal mass only
+        when its whole range falls on one side of a cut-off, so no answer depends on a single disputed value.</p>
+    </div>
+    <figure class="sheet" id="fig-cat"></figure>
+  </div>
+</section>
+
+<section class="sec" id="cite">
+  <div class="wrap narrow">
+    <h2>Cite</h2>
+    <pre class="bib" id="bib">@misc{blockmind,
+  title  = {BLOCKMIND: For Vision-Language Models, Seeing Building
+            Materials Is Not Knowing Their Physics},
+  author = {Anonymous},
+  note   = {Under review}
+}</pre>
+    <button class="btn" id="copy" type="button">Copy BibTeX</button>
+    <p class="small">Photographs are from Matterport3D and are shown for research illustration under its terms of
+      use. Model and developer logos belong to their owners and are used only to identify the models. Material photographs in the header: Poly Haven textures (CC0). Typeface:
+      Archivo, SIL Open Font License.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="explore.js"></script>
+</body>
+</html>

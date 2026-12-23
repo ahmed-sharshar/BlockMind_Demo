@@ -461,14 +461,51 @@
 
   // ── knowing vs using ────────────────────────────────────────────────────────────────────────────────────
   function initUse() {
-    const fig = $("#fig-use"), st = { p: "porosity" };
+    const fig = $("#fig-use"), st = { p: "porosity", w: "alone" };
+    const PROP = () => (st.p === "porosity" ? "Porosity" : "Thermal mass");
+    const tools = () => [seg("Physics", [["porosity", "Porosity"], ["thermal", "Thermal mass"]], () => st.p, v => { st.p = v; render(); }),
+                         seg("Material name", [["alone", "Instead of the photograph"], ["beside", "Beside the photograph"]], () => st.w, v => { st.w = v; render(); })];
+    // the name added to the photograph; the name alone is marked on the same row
+    function beside() {
+      const rows = tags.filter(t => (S1[t].beside || {})[st.p]).map(t => ({ t, k: S1[t].beside[st.p] })).sort((a, b) => b.k.diff - a.k.diff);
+      const sig = rows.filter(r => r.k.q < 0.05 && r.k.diff > 0).length;
+      const all = tags.filter(t => S1[t].beside), out = all.filter(t => !S1[t].beside[st.p]).map(cfgName);
+      const few = out.length ? ` ${out.join(" and ")}, answers too few points from the photograph to be drawn.` : "";
+      const body = sheet(fig, {
+        title: `${PROP()} on correctly named materials: the name added to the photograph`,
+        sub: "The photograph stays, so only the material's name is new. The tick shows the score from the name alone.",
+        tools: [...tools(), legend([["", C.open, "From the photograph"], ["ring", null, "Photograph and name"], ["tick", null, "Name alone"]])],
+        take: sig ? `${sig} of ${all.length} open-weight configurations score significantly higher once the name is added (bold differences, false discovery rate 5%).${few}`
+                  : `No gain survives correction for multiple tests (${all.length} open-weight configurations, false discovery rate 5%).${few}`,
+        unit: "Balanced accuracy, %, clear-cut test points named correctly and answered all three ways"
+      });
+      const W = cw(body, 620), rh = 25, m = { l: W < 800 ? 232 : 272, r: 70, t: 8, b: 44 }, H = m.t + m.b + rows.length * rh;
+      const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Balanced accuracy from the photograph, from the photograph with the material name, and from the name alone, for each open-weight configuration" });
+      const a = Math.floor(100 * Math.min(...rows.flatMap(r => [r.k.photo, r.k.both, r.k.name])) / 10) * 10, x = lin(a, 100, m.l, W - m.r);
+      axisX(svg, x, range(a, 100, 10), m.t, H - m.b, null, "Balanced accuracy (%)", W - m.r);
+      svg.append(s("text", { class: "ax", x: W - m.r + 12, y: H - m.b + 38 }, "Gain"));
+      rows.forEach((r, i) => {
+        const yy = m.t + i * rh + rh / 2, c = col(r.t), dim = state.follow && !isFollowed(r.t), strong = r.k.q < 0.05;
+        svg.append(s("g", { class: dim ? "dim" : "" },
+          rowName(r.t, m.l - 12, yy, cfgName(r.t)),
+          s("line", { x1: x(100 * r.k.photo), x2: x(100 * r.k.both), y1: yy, y2: yy, stroke: c, "stroke-width": strong ? 3 : 1.5, opacity: strong ? 0.9 : 0.55 }),
+          s("line", { x1: x(100 * r.k.name), x2: x(100 * r.k.name), y1: yy - 8, y2: yy + 8, stroke: C.ink, "stroke-width": 2 }),
+          s("circle", { cx: x(100 * r.k.both), cy: yy, r: 5.5, fill: C.paper, stroke: c, "stroke-width": 2.4 }),
+          s("circle", { cx: x(100 * r.k.photo), cy: yy, r: 6, fill: c, stroke: C.paper, "stroke-width": 1.5 }),
+          s("text", { x: W - m.r + 12, y: yy + 4, style: strong ? `font-weight:800;fill:${C.ink}` : "" }, (r.k.diff >= 0 ? "+" : "\u2212") + Math.abs(100 * r.k.diff).toFixed(1))),
+          hover(s("rect", { class: "hit", x: 0, y: yy - rh / 2, width: W, height: rh }),
+            `<b>${esc(cfgName(r.t))}</b>From the photograph ${p1(r.k.photo)}<br>Photograph and name ${p1(r.k.both)}<br>Name alone ${p1(r.k.name)}<br><span>${r.k.n} points; 95% interval of the gain ${(100 * r.k.lo).toFixed(1)} to ${(100 * r.k.hi).toFixed(1)}</span>`));
+      });
+      mount(body, svg);
+    }
     function render() {
+      if (st.w === "beside") return beside();
       const rows = tags.filter(t => S1[t].kvu[st.p]).map(t => ({ t, k: S1[t].kvu[st.p] })).sort((a, b) => b.k.diff - a.k.diff);
       const sig = rows.filter(r => r.k.q != null && r.k.q < 0.05 && r.k.diff > 0).length;
       const body = sheet(fig, {
         title: `${st.p === "porosity" ? "Porosity" : "Thermal mass"} on correctly named materials: from the photograph, and from the material's name`,
         sub: "The wider the gap, the more of the model's own knowledge goes unused when it has to read the material from the image.",
-        tools: [seg("Physics", [["porosity", "Porosity"], ["thermal", "Thermal mass"]], () => st.p, v => { st.p = v; render(); }),
+        tools: [...tools(),
                 modelLegend([["", C.ink2, "From the photograph"], ["ring", null, "Material named in text"]])],
         take: `${sig} of ${rows.length} configurations score significantly higher from the name than from the photograph (bold differences, false discovery rate 5%).`,
         unit: "Balanced accuracy, %, clear-cut test points the configuration named correctly"
@@ -610,7 +647,40 @@
       });
       mount(body, svg);
     }
-    const both = () => { tie(); own(); };
+    // the rule stated in the question: five measures side by side, one labelled row per model
+    function rule() {
+      const rows = s2tags.filter(t => S2[t].rule).map(t => ({ t, k: S2[t].rule }));
+      const PANELS = [["two", "Near ties, two materials", "Answered \u201Cabout the same\u201D"], ["one", "Near ties, one material", "Answered \u201Cabout the same\u201D"],
+                      ["clear", "Clear pairs in the sun", "Answered right"], ["dark", "Clear pairs after dark", "Answered right"], ["all", "All pairs in the sun", "Answered right"]];
+      const lost = rows.filter(r => r.k.clear[1] < r.k.clear[0]).length;
+      const body = sheet($("#fig-rule"), {
+        title: "The same questions with the rule stated",
+        sub: "The question now says that \u201Cabout the same\u201D applies when the published ranges of the two materials overlap.",
+        tools: [legend([...(rows.some(r => !M[r.t].open) ? [["", C.closed, "Closed"]] : []), ["", C.open, "Open-weight"], ["tick", null, "As asked"], ["", C.ink2, "With the rule stated"]])],
+        take: `Every model says \u201Cabout the same\u201D more often for two materials, and ${lost === rows.length ? "every one" : `${lost} of ${rows.length}`} is right on fewer clear pairs: the rule changes how readily a model calls a tie more than how well it finds one.`,
+        unit: "Near ties: share of answers, %. Pairs right: balanced accuracy, %"
+      });
+      const W = cw(body, 300), k = W >= 1000 ? 5 : W >= 620 ? 3 : 1, nl = W < 620 ? 142 : 176, rh = 26, top = 46, bot = 34, gap = 22, right = 30;
+      const pw = (W - nl - gap * (k - 1)) / k, bh = top + rows.length * rh + bot, H = Math.ceil(PANELS.length / k) * bh;
+      const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Answers to the heating questions as asked and with the rule stated, for each model" });
+      PANELS.forEach(([key, name, sub], p) => {
+        const c0 = p % k, y0 = Math.floor(p / k) * bh, x0 = nl + c0 * (pw + gap), x = lin(0, 100, x0 + 6, x0 + pw - right);
+        svg.append(s("text", { class: "lab", x: x0 + 6, y: y0 + 16, style: "font-weight:700" }, name), s("text", { class: "ax", x: x0 + 6, y: y0 + 32 }, sub));
+        axisX(svg, x, [0, 50, 100], y0 + top, y0 + top + rows.length * rh, null, null, x0 + pw - right);
+        rows.forEach((r, i) => {
+          const yy = y0 + top + i * rh + rh / 2, c = col(r.t), [a, b] = r.k[key], dim = state.follow && !isFollowed(r.t);
+          svg.append(s("g", { class: dim ? "dim" : "" }, c0 === 0 ? rowName(r.t, nl - 8, yy, s2name(r.t)) : [],
+            s("line", { x1: x(100 * a), x2: x(100 * b), y1: yy, y2: yy, stroke: c, "stroke-width": 2.4, opacity: 0.55 }),
+            s("line", { x1: x(100 * a), x2: x(100 * a), y1: yy - 10, y2: yy + 10, stroke: C.ink, "stroke-width": 2 }),
+            s("circle", { cx: x(100 * b), cy: yy, r: 5.5, fill: c, stroke: C.paper, "stroke-width": 1.5 }),
+            s("text", { x: x0 + pw, y: yy + 4, "text-anchor": "end", style: `fill:${C.ink};font-weight:600` }, (100 * b).toFixed(0))),
+            hover(s("rect", { class: "hit", x: c0 === 0 ? 0 : x0, y: yy - rh / 2, width: c0 === 0 ? x0 + pw : pw, height: rh }),
+              `<b>${esc(s2name(r.t))}</b>${name}. ${sub}<br>As asked ${p1(a)}<br>With the rule stated ${p1(b)}`));
+        });
+      });
+      mount(body, svg);
+    }
+    const both = () => { tie(); own(); rule(); };
     both(); subs.push(both);
   }
 

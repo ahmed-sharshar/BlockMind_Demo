@@ -64,7 +64,7 @@
         <li><a href="#people"><b>How do people score on the same questions?</b>
           <span>Closed models sit beside two further annotators on ray-confirmed exposure; people lead on all cases.</span></a></li>
         <li><a href="#settings"><b>What moves a score?</b>
-          <span>Twenty-three settings changed one at a time: what the model is given, how it is asked, reasoning and memory.</span></a></li>
+          <span>Twenty-five settings changed one at a time: what the model is given, how it is asked, reasoning and memory.</span></a></li>
       </ol>
     </nav>
   </div>
@@ -126,7 +126,8 @@
       <h2>Does a model that names the material know its physics?</h2>
       <p>Recognition is close: the best open-weight model is within 6.3 points of the best closed model on material.
         On thermal mass the two cannot be told apart when textiles are left out, but with textiles the best
-        open-weight model scores 67.7% against 92.1%. Knowledge is less even. On materials they named correctly, six
+        open-weight model scores 67.7% against 92.1%; asked to judge each material as it is laid, it reaches 84.4%.
+        Knowledge is less even. On materials they named correctly, six
         open-weight configurations reach at most 68% on thermal mass, where closed models score 89 to 99%.</p>
     </div>
     <figure class="sheet" id="fig-know"></figure>
@@ -139,8 +140,9 @@
       <h2>Is the knowledge used when the photograph is the only cue?</h2>
       <p>On points whose material a model named correctly, the physics question was asked again with the material
         given in text and no photograph. Nine of the sixteen open-weight configurations then predict porosity
-        significantly better, by up to 42 points; two do so for thermal mass. No closed model shows the gap. The text
-        version also removes the photograph, so it shows knowledge that went unused, not which change matters.</p>
+        significantly better, by up to 42 points; two do so for thermal mass. No closed model shows the gap. Adding
+        the name while keeping the photograph helps as often, nine of the sixteen by up to 30 points: what is missing is
+        the step from a surface to its material's physics, not the knowledge.</p>
     </div>
     <figure class="sheet" id="fig-use"></figure>
   </div>
@@ -193,12 +195,15 @@
         heats faster?&rdquo; is &ldquo;about the same&rdquo;. Models say so for most pairs of one material and for few
         pairs of two materials. On pairs whose ranges do not overlap, the closed models are right for 90 to 95%.
         Closed models also order the two surfaces by their own Stage&nbsp;1 bands; four open-weight models do so for
-        about half the pairs or fewer.</p>
+        about half the pairs or fewer. Stating the rule in the question does not settle it: the open-weight models then
+        say &ldquo;about the same&rdquo; for 22 to 62% of the pairs of two materials instead of 13 to 46%, and get up
+        to 20 points fewer of the clear pairs right.</p>
     </div>
     <div class="pair">
       <figure class="sheet" id="fig-tie"></figure>
       <figure class="sheet" id="fig-own"></figure>
     </div>
+    <figure class="sheet after-pair" id="fig-rule"></figure>
   </div>
 </section>
 
@@ -223,14 +228,15 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>What moves a score?</h2>
-      <p>Twenty-three settings, each changed alone and scored on the same items as the main run. They fall into four
+      <p>Twenty-five settings, each changed alone and scored on the same items as the main run. They fall into four
         groups: what the model is given, how it is asked, whether it reasons, and what it may remember. A setting
         that moves every model shows what the task needs; one that moves a few shows which models are fragile.</p>
     </div>
     <div class="sheet explore" id="settings-app"></div>
     <p class="lesson"><span class="chip">Photographs removed</span> costs every model 24 to 67 points on surface type,
       so the walk questions cannot be answered from text. <span class="chip">Material named, photograph removed</span>
-      lifts porosity for the open-weight models by a median of 15 points, and
+      lifts porosity for the open-weight models by a median of 15 points,
+      <span class="chip">Material named beside the photograph</span> by 18, and
       <span class="chip">Accurate notes replace its own</span> lifts memory for every model, by 11 to 49 points: the
       loss is in what a model reads off the photograph and writes down, not in what it can use. Among the ways of
       asking, <span class="chip">Blue, larger marker</span> leaves the median within one point on every score, while

@@ -290,6 +290,7 @@ svg.chart .hit { fill: transparent; cursor: default; }
 /* ── figures in pairs ───────────────────────────────────────────────────── */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .pair.wide-left { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.sheet.after-pair { margin-top: 22px; }
 
 /* ── table ──────────────────────────────────────────────────────────────── */
 .board-scroll { overflow-x: auto; }
